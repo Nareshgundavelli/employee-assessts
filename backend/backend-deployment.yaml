@@ -17,7 +17,7 @@ spec:
         role: app
       containers:
       - name: backend
-        image: nareshgundavelli/new:backend1
+        image: nareshgundavelli/new:backend2
         imagePullPolicy: Always
         ports:
         - containerPort: 3000

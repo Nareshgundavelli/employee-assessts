@@ -8,68 +8,135 @@ data:
     <!DOCTYPE html>
     <html>
     <head>
-      <title>Student App</title>
+      <style>
+        body { font-family: Arial; background:#eef2f3; padding:20px; }
+        input,button { margin:4px; padding:6px; }
+        table { border-collapse:collapse; width:100%; margin-top:15px; background:#fff; }
+        th,td { border:1px solid #ccc; padding:8px; }
+        th { background:#37474f; color:white; }
+        .filters { background:#fff; padding:10px; margin-top:10px; }
+      </style>
     </head>
     <body>
 
-    <h3>Add Student</h3>
-    <input id="name" placeholder="Name"><br>
-    <input id="age" type="number" placeholder="Age"><br>
-    <input id="className" placeholder="Class"><br>
-    <input id="roll" type="number" placeholder="Roll"><br>
-    <input id="place" placeholder="Place"><br>
-    <button onclick="save()">Save</button>
+    <h2>Employee Asset Management</h2>
 
-    <h3>Get Student</h3>
-    <input id="search" placeholder="Name">
-    <button onclick="getData()">Get</button>
+    <h3>Add Employee</h3>
+    <input id="emp_id" placeholder="Emp ID">
+    <input id="employee_name" placeholder="Name">
+    <input id="team_manager" placeholder="Manager">
+    <input id="hostname" placeholder="Hostname">
+    <input id="laptop_type" placeholder="Office / Personal">
+    <input id="official_email" placeholder="Email">
+    <input id="ad_user_name" placeholder="AD User">
+    <input id="ad_user_password" placeholder="AD Pass">
+    <input id="laptop_model" placeholder="Laptop Model">
+    <input id="mouse" placeholder="Mouse">
+    <input id="keyboard" placeholder="Keyboard">
+    <input id="ram" type="number" placeholder="RAM">
+    <input id="storage" placeholder="Storage">
+    <input id="employee_type" placeholder="Employee Type">
+    <input id="graphic_card" placeholder="Graphic Card">
+    <input id="role" placeholder="Role">
+    <br><button onclick="save()">Save</button>
 
-    <pre id="out"></pre>
+    <hr>
+
+    <h3>Search & Filters</h3>
+    <input id="searchText" placeholder="Search name / manager / laptop / role">
+
+    <div class="filters">
+      <b>RAM</b><br>
+      <input type="checkbox" value="4" class="ram">4 GB
+      <input type="checkbox" value="8" class="ram">8 GB
+      <input type="checkbox" value="16" class="ram">16 GB
+      <br><br>
+
+      <b>Laptop Type</b><br>
+      <input type="checkbox" value="Office" class="lap">Office
+      <input type="checkbox" value="Personal" class="lap">Personal
+      <br><br>
+
+      <b>Role</b><br>
+      <input type="checkbox" value="DevOps Engineer" class="role">DevOps
+      <input type="checkbox" value="Developer" class="role">Developer
+      <input type="checkbox" value="Manager" class="role">Manager
+    </div>
+
+    <button onclick="search()">Search</button>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Emp ID</th>
+          <th>Name</th>
+          <th>Manager</th>
+          <th>Hostname</th>
+          <th>Laptop</th>
+          <th>RAM</th>
+          <th>Role</th>
+        </tr>
+      </thead>
+      <tbody id="results"></tbody>
+    </table>
 
     <script>
-      function save() {
-        const name = document.getElementById('name').value.trim();
-        const age = Number(document.getElementById('age').value);
-        const className = document.getElementById('className').value.trim();
-        const roll = Number(document.getElementById('roll').value);
-        const place = document.getElementById('place').value.trim();
-
-        // Frontend validation (IMPORTANT)
-        if (!name || !className || !place || isNaN(age) || isNaN(roll)) {
-          alert('Please fill all fields correctly');
-          return;
-        }
-
-        fetch('/api/save', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: name,
-            age: age,
-            className: className,
-            roll: roll,
-            place: place
-          })
+    function save() {
+      fetch('/api/save',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          emp_id:emp_id.value,
+          employee_name:employee_name.value,
+          team_manager:team_manager.value,
+          hostname:hostname.value,
+          laptop_type:laptop_type.value,
+          official_email:official_email.value,
+          ad_user_name:ad_user_name.value,
+          ad_user_password:ad_user_password.value,
+          laptop_model:laptop_model.value,
+          mouse:mouse.value,
+          keyboard:keyboard.value,
+          ram:Number(ram.value),
+          storage:storage.value,
+          employee_type:employee_type.value,
+          graphic_card:graphic_card.value,
+          role:role.value
         })
-        .then(res => res.text())
-        .then(alert)
-        .catch(() => alert('error'));
-      }
+      }).then(r=>r.text()).then(alert);
+    }
 
-      function getData() {
-        const name = document.getElementById('search').value.trim();
-        if (!name) {
-          alert('Enter name to search');
-          return;
-        }
+    function checked(cls){
+      return [...document.getElementsByClassName(cls)]
+        .filter(c=>c.checked).map(c=>c.value);
+    }
 
-        fetch('/api/get?name=' + name)
-          .then(res => res.json())
-          .then(data => {
-            document.getElementById('out').innerText =
-              JSON.stringify(data, null, 2);
-          });
-      }
+    function search(){
+      fetch('/api/search',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          q:searchText.value,
+          ram:checked('ram'),
+          laptop_type:checked('lap'),
+          role:checked('role')
+        })
+      }).then(r=>r.json()).then(data=>{
+        results.innerHTML='';
+        data.forEach(e=>{
+          results.innerHTML+=`
+            <tr>
+              <td>${e.emp_id}</td>
+              <td>${e.employee_name}</td>
+              <td>${e.team_manager}</td>
+              <td>${e.hostname}</td>
+              <td>${e.laptop_model}</td>
+              <td>${e.ram}</td>
+              <td>${e.role}</td>
+            </tr>`;
+        });
+      });
+    }
     </script>
 
     </body>
@@ -78,15 +145,11 @@ data:
   nginx.conf: |
     server {
       listen 80;
-
       location / {
         root /usr/share/nginx/html;
         index index.html;
       }
-
       location /api/ {
         proxy_pass http://backend-service:3000;
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
       }
     }
